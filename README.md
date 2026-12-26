@@ -2,6 +2,21 @@
 
 Modularer, intern betriebener KI-gestützter IT-Analyseagent. Der aktuelle Funktionsumfang umfasst Infrastrukturverwaltung, Dateiannahme und -verarbeitung, Analyse, Retention sowie eine rollenbasierte Web-Oberfläche.
 
+## Inhaltsverzeichnis
+
+- [Voraussetzungen](#voraussetzungen)
+- [Lokaler Start](#lokaler-start)
+- [Quick Start](#quick-start)
+- [SQLite auf PostgreSQL umstellen](#sqlite-auf-postgresql-umstellen)
+- [Web-Oberfläche](#web-oberfläche)
+- [Rollen und Rechte](#rollen-und-rechte)
+- [Private Ollama-Instanz anbinden](#private-ollama-instanz-anbinden)
+- [API](#api)
+- [Hintergrundverarbeitung und Speicher](#hintergrundverarbeitung-und-speicher)
+- [Aufbewahrung](#aufbewahrung)
+- [Datenschutz-Defaults](#datenschutz-defaults)
+- [Umgebungsvariablen](#umgebungsvariablen)
+
 ## Voraussetzungen
 
 - Debian 13 Stable wird für den Direktbetrieb mit systemd empfohlen. Dafür ist Python 3.12 oder neuer erforderlich; Debian 12 benötigt eine separate Python-Installation ab Version 3.12. Docker bringt Python 3.12 im Image mit.
