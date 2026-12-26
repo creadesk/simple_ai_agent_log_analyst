@@ -1,0 +1,23 @@
+{% extends 'webui/base.html' %}
+{% block title %}Import / Export · {{ org.name }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'webui:organization_dashboard' org.id %}">{{ org.name }}</a><span aria-hidden="true">/</span>Import / Export</p>
+<section class="page-heading"><div><p class="eyebrow">Nur für Owner · Organisationsdaten</p><h1>Import / Export</h1><p class="muted">Übertrage Organisationsstruktur als JSON. Bestehende Organisationen werden beim Import nicht verändert.</p></div></section>
+<div class="content-grid two-col transfer-grid">
+  <section class="card section-card"><p class="eyebrow">Export</p><h2>Organisation exportieren</h2><p class="muted">Der Export enthält die Organisation, die gewählten Umgebungen sowie deren Komponenten. Eine Abhängigkeit wird nur exportiert, wenn Quelle und Ziel enthalten sind. Mitglieder, Dateien, Analysen und Audit-Daten werden nicht exportiert.</p>
+    <form method="post" class="stack-form">{% csrf_token %}<input type="hidden" name="action" value="export">
+      <fieldset class="environment-choice-list"><legend>Umgebungen auswählen</legend>
+        {% if environments %}{% for environment in environments %}<label><input type="checkbox" name="environment_ids" value="{{ environment.id }}" checked><span><strong>{{ environment.name }}</strong><small>{{ environment.component_count }} Komponenten</small></span></label>{% endfor %}{% else %}<p class="muted">Diese Organisation hat noch keine Umgebungen. Der Export enthält nur die Organisation.</p>{% endif %}
+      </fieldset>
+      <p class="form-hint">Abgewählte Umgebungen, ihre Komponenten und betroffene Abhängigkeiten fehlen im Export. IDs werden nicht exportiert.</p>
+      <button class="button button-primary" type="submit">JSON exportieren</button>
+    </form>
+  </section>
+  <section class="card section-card"><p class="eyebrow">Import</p><h2>JSON als neue Organisation importieren</h2><p class="muted">Der Import legt eine neue Organisation mit neuen UUIDs an und trägt dich dort als Owner ein. Der vorhandene Datenbestand bleibt unverändert. Bei einem bereits verwendeten Organisationsnamen oder Slug wird der Import abgelehnt.</p>
+    <form method="post" enctype="multipart/form-data" class="stack-form">{% csrf_token %}<input type="hidden" name="action" value="import">
+      <div class="field"><label for="organization-json">JSON-Datei</label><input id="organization-json" type="file" name="import_file" accept=".json,application/json" required><small class="helptext">Maximal {{ import_max_mb }} MiB. Es werden ausschließlich Organisation, Umgebungen, Komponenten und Abhängigkeiten importiert.</small></div>
+      <button class="button button-primary" type="submit">Neue Organisation importieren</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

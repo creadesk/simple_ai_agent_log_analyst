@@ -1,0 +1,11 @@
+{% extends 'webui/base.html' %}
+{% block title %}Löschen bestätigen · {{ org.name }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url back_url org.id %}">Zurück</a><span aria-hidden="true">/</span>Löschen</p>
+<section class="form-page card danger-card"><p class="eyebrow">Bestätigung erforderlich</p><h1>„{{ object }}“ löschen?</h1>
+  {% if relationship_count %}<p>Damit werden {{ relationship_count }} zugehörige Abhängigkeit(en) entfernt.</p>{% endif %}
+  {% if file_count %}<p>{{ file_count }} Datei(en) bleiben erhalten und werden ohne diese Komponente geführt.</p>{% endif %}
+  {% if dependencies and not relationship_count and not file_count %}<p class="muted">Diese Umgebung kann nur gelöscht werden, wenn keine Komponenten, Dateien oder Analysen mehr zugeordnet sind.</p>{% endif %}
+  <div class="form-actions"><form method="post">{% csrf_token %}<button class="button button-danger" type="submit">Löschen bestätigen</button></form><a class="button button-quiet" href="{% url back_url org.id %}">Abbrechen</a></div>
+</section>
+{% endblock %}

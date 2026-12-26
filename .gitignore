@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+staticfiles/
+media/
+logs/*.log*
+.pytest_cache/
+.coverage
+htmlcov/
+docs/
+it_log_analyst.egg-info/
+MASTER_PROMPT.md
+logs/

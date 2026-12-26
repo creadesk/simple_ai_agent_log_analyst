@@ -1,0 +1,6 @@
+{% extends 'webui/base.html' %}
+{% block title %}Umgebung bearbeiten · {{ org.name }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'webui:environments' org.id %}">Umgebungen</a><span aria-hidden="true">/</span>Bearbeiten</p>
+<section class="form-page card"><p class="eyebrow">{{ org.name }}</p><h1>Umgebung bearbeiten</h1><form method="post" class="stack-form">{% csrf_token %}{% include 'webui/_form.html' with form=form %}<div class="form-actions"><button class="button button-primary" type="submit">Änderungen speichern</button><a class="button button-quiet" href="{% url 'webui:environments' org.id %}">Abbrechen</a></div></form></section>
+{% endblock %}

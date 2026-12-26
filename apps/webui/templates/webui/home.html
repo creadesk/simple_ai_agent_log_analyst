@@ -1,0 +1,26 @@
+{% extends 'webui/base.html' %}
+{% block title %}Organisationen · IT Log Analyst{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">Arbeitsbereiche</p><h1>Deine Organisationen</h1><p class="muted">Wähle einen Bereich, um Infrastruktur, Dateien und Analysen zu öffnen.</p></div>
+</section>
+{% if memberships %}
+<div class="org-grid">
+  {% for membership in memberships %}
+  <article class="card org-card">
+    <div class="card-topline"><span class="role-pill">{{ membership.get_role_display }}</span><span class="org-symbol" aria-hidden="true">{{ membership.organization.name|slice:':1'|upper }}</span></div>
+    <h2>{{ membership.organization.name }}</h2>
+    {% if membership.organization.description %}<p class="muted">{{ membership.organization.description }}</p>{% else %}<p class="muted">Interner Infrastruktur-Arbeitsbereich</p>{% endif %}
+    <a class="button button-primary" href="{% url 'webui:organization_dashboard' membership.organization.id %}">Arbeitsbereich öffnen <span aria-hidden="true">→</span></a>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="empty-state card">
+  <span class="empty-icon" aria-hidden="true">—</span>
+  <h2>Dein Zugang ist noch keiner Organisation zugeordnet</h2>
+  <p class="muted">Bitte lass dich im Django-Admin einer Organisation als Mitglied eintragen.</p>
+  {% if request.user.is_staff %}<a class="button button-secondary" href="{% url 'admin:index' %}">Django-Admin öffnen</a>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

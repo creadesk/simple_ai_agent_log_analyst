@@ -1,0 +1,21 @@
+{% extends 'webui/base.html' %}
+{% block title %}{{ asset.original_filename }} · {{ org.name }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'webui:files' org.id %}">Dateien</a><span aria-hidden="true">/</span>{{ asset.original_filename }}</p>
+<section class="card detail-header">
+  <div><p class="eyebrow">{{ asset.get_kind_display }} · {{ asset.environment.name }}{% if asset.component %} · {{ asset.component.name }}{% endif %}</p><h1>{{ asset.original_filename }}</h1><p class="muted">Hochgeladen {{ asset.uploaded_at|date:'d.m.Y H:i' }} · {{ asset.size_bytes|filesizeformat }}</p></div>
+  <span class="status status-{{ asset.status }}">{{ asset.get_status_display }}</span>
+</section>
+{% if asset.processing_error %}<div class="message message-error">Verarbeitung fehlgeschlagen: {{ asset.processing_error }}</div>{% endif %}
+{% if asset.content_expired_at or asset.status == 'expired' %}<section class="card notice-card"><h2>Quellinhalt ist abgelaufen</h2><p class="muted">Die Datei bleibt als Referenz für bestehende Analysen sichtbar. Extrahierte Zeilen und Abschnitte wurden gemäß Aufbewahrungsfrist entfernt.</p></section>
+{% elif asset.status != 'completed' %}<section class="card notice-card"><h2>Verarbeitung läuft oder wartet</h2><p class="muted">Lade diese Seite später neu, um den aktuellen Stand zu sehen.</p></section>
+{% elif asset.kind == 'log' %}
+<section class="card section-card"><div class="section-heading"><div><p class="eyebrow">Extrahierte Quelle</p><h2>Logereignisse</h2></div><span class="count-pill">{{ events_page.paginator.count }} Zeilen</span></div>
+  {% if events_page.object_list %}<div class="event-list">{% for event in events_page %}<article class="event-row" id="source-{{ event.line_number }}"><div class="event-meta"><span class="line-number">Zeile {{ event.line_number }}</span>{% if event.timestamp %}<time datetime="{{ event.timestamp|date:'c' }}">{{ event.timestamp|date:'d.m.Y H:i:s' }}</time>{% endif %}{% if event.severity %}<span class="severity severity-{{ event.severity|lower }}">{{ event.severity }}</span>{% endif %}</div><pre>{{ event.message }}</pre></article>{% endfor %}</div>{% include 'webui/_pagination.html' with page_obj=events_page %}{% else %}<p class="empty-inline">Keine Logereignisse gefunden.</p>{% endif %}
+</section>
+{% else %}
+<section class="card section-card"><div class="section-heading"><div><p class="eyebrow">Extrahierte Quelle</p><h2>Dokumentabschnitte</h2></div><span class="count-pill">{{ chunks_page.paginator.count }} Abschnitte</span></div>
+  {% if chunks_page.object_list %}<div class="chunk-list">{% for chunk in chunks_page %}<article class="chunk-card" id="chunk-{{ chunk.chunk_index }}"><div class="event-meta"><span class="line-number">Abschnitt {{ chunk.chunk_index }}</span></div><pre>{{ chunk.content }}</pre></article>{% endfor %}</div>{% include 'webui/_pagination.html' with page_obj=chunks_page %}{% else %}<p class="empty-inline">Keine Textabschnitte gefunden.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

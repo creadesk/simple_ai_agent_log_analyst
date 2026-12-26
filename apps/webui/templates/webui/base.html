@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}IT Log Analyst{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'webui/site.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'webui:home' %}"><span class="brand-mark" aria-hidden="true">IA</span><span>IT Log Analyst</span></a>
+      {% if request.user.is_authenticated %}
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        <a href="{% url 'webui:home' %}">Organisationen</a>
+        {% if org %}
+          <a href="{% url 'webui:organization_dashboard' org.id %}">Übersicht</a>
+          <a href="{% url 'webui:environments' org.id %}">Umgebungen</a>
+          <a href="{% url 'webui:components' org.id %}">Komponenten</a>
+          <a href="{% url 'webui:relationships' org.id %}">Abhängigkeiten</a>
+          <a href="{% url 'webui:files' org.id %}">Dateien</a>
+          <a href="{% url 'webui:analyses' org.id %}">Analysen</a>
+          {% if role == 'owner' %}<a href="{% url 'webui:organization_transfer' org.id %}">Import / Export</a>{% endif %}
+        {% endif %}
+      </nav>
+      <div class="account-area">
+        <span class="account-name">{{ request.user.get_username }}</span>
+        <form method="post" action="{% url 'webui:logout' %}">{% csrf_token %}<button class="button button-quiet button-small" type="submit">Abmelden</button></form>
+      </div>
+      {% else %}
+      <a class="button button-primary button-small" href="{% url 'webui:login' %}">Anmelden</a>
+      {% endif %}
+    </div>
+  </header>
+  <main id="main" class="page-shell">
+    {% if messages %}
+      <div class="message-stack" aria-live="polite">
+        {% for message in messages %}<div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer"><span>Interne IT-Analyse</span><span>Quellengebundene Befunde · keine automatischen Systemänderungen</span></footer>
+</body>
+</html>

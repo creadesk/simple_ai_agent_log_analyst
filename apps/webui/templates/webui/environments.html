@@ -1,0 +1,11 @@
+{% extends 'webui/base.html' %}
+{% block title %}Umgebungen · {{ org.name }}{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">{{ org.name }} · Infrastruktur</p><h1>Umgebungen</h1><p class="muted">Trenne zum Beispiel Entwicklung, Test und Produktion.</p></div></section>
+<div class="content-grid form-layout">
+  <section class="card section-card"><div class="section-heading"><div><p class="eyebrow">Bestand</p><h2>Vorhandene Umgebungen</h2></div><span class="count-pill">{{ page_obj.paginator.count }}</span></div>
+    {% if page_obj.object_list %}<div class="table-wrap"><table><thead><tr><th>Name</th><th>Kürzel</th><th>Komponenten</th><th>Aktionen</th></tr></thead><tbody>{% for environment in page_obj %}<tr><td><strong>{{ environment.name }}</strong>{% if environment.description %}<small>{{ environment.description|truncatechars:80 }}</small>{% endif %}</td><td><code>{{ environment.slug }}</code></td><td>{{ environment.components.count }}</td><td class="actions-cell"><a class="text-link" href="{% url 'webui:environment_edit' org.id environment.id %}">Bearbeiten</a><a class="text-link danger-link" href="{% url 'webui:environment_delete' org.id environment.id %}">Löschen</a></td></tr>{% endfor %}</tbody></table></div>{% include 'webui/_pagination.html' %}{% else %}<p class="empty-inline">Lege die erste Umgebung an.</p>{% endif %}
+  </section>
+  {% if role == 'owner' or role == 'admin' %}<section class="card section-card form-card"><p class="eyebrow">Neu</p><h2>Umgebung anlegen</h2><form method="post" class="stack-form">{% csrf_token %}{% include 'webui/_form.html' with form=form %}<button class="button button-primary" type="submit">Umgebung speichern</button></form></section>{% endif %}
+</div>
+{% endblock %}
