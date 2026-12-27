@@ -244,6 +244,8 @@ sudo chown -R 10001:10001 logs data
 docker build -t it-log-analyst:local .
 ```
 
+Der Image-Build prüft, ob der Startbefehl `bootstrap_superuser` enthalten ist. Falls ein vorhandener Container dennoch `Unknown command: 'bootstrap_superuser'` meldet, wurde wahrscheinlich ein altes Image oder ein anderer Projektstand gestartet. Entferne den beendeten Container mit `docker rm it-log-analyst`, baue das Image erneut aus dem Projektverzeichnis und starte den Container anschließend wieder. Bei Zweifeln am lokalen Build-Cache kannst du einmalig `docker build --no-cache -t it-log-analyst:local .` verwenden.
+
 Setze in `.env` `DJANGO_SUPERUSER_USERNAME` und `DJANGO_SUPERUSER_PASSWORD`, bevor du eine leere Datenbank zum ersten Mal startest. Bei jedem Containerstart werden zuerst Django-Migrationen ausgeführt. Danach prüft die Anwendung, ob bereits ein Superuser existiert. Falls nicht, wird einer mit den beiden Variablen angelegt; die E-Mail-Adresse bleibt leer. Das Passwort wird nicht gegen Django-Passwortregeln geprüft, daher sind auch einfache Passwörter möglich. Verwende trotzdem ein ausreichend starkes Passwort und schütze die `.env`-Datei. Existiert schon ein Superuser, wird die Erstellung übersprungen und sein Passwort nicht geändert; danach kannst du `DJANGO_SUPERUSER_PASSWORD` aus `.env` entfernen.
 
 Webserver, Worker und Beat gemeinsam starten:
