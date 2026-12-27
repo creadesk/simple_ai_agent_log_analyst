@@ -196,6 +196,8 @@ Die folgenden Befehle setzen PostgreSQL und Redis direkt auf dem Debian-Host vor
 DJANGO_SECRET_KEY=hier-einen-langen-zufaelligen-wert-eintragen
 DJANGO_DEBUG=false
 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+DJANGO_SUPERUSER_USERNAME=admin
+DJANGO_SUPERUSER_PASSWORD=hier-ein-passwort-eintragen
 # PostgreSQL-Variante:
 DATABASE_URL=postgresql://it_log_analyst:PASSWORT@127.0.0.1:5432/it_log_analyst
 # alternativ SQLite: DATABASE_URL=sqlite:////data/db.sqlite3
@@ -203,7 +205,7 @@ CELERY_BROKER_URL=redis://127.0.0.1:6379/0
 OBJECT_STORAGE_LOCAL_ROOT=/data/objects
 ```
 
-Die Beispiel-`.env` verwendet PostgreSQL. Für SQLite ersetze `DATABASE_URL` durch `sqlite:////data/db.sqlite3`; die vier Schrägstriche bezeichnen den absoluten Dateipfad im Container. Setze außerdem für lokale Uploads `OBJECT_STORAGE_LOCAL_ROOT=/data/objects`, damit die Daten im gemounteten Volume liegen. Sonderzeichen in PostgreSQL- oder Redis-Zugangsdaten müssen URL-kodiert werden. Der Debian-Quick-Start nutzt `--network host`, sodass PostgreSQL und Redis auf `127.0.0.1` des Hosts erreichbar bleiben, ohne ihre Bind-Adresse zu öffnen. Ergänze `DJANGO_ALLOWED_HOSTS` um den Hostnamen oder die IP, mit der du die Weboberfläche aufrufst.
+Die Beispiel-`.env` verwendet PostgreSQL. Für SQLite ersetze `DATABASE_URL` durch `sqlite:////data/db.sqlite3`; die vier Schrägstriche bezeichnen den absoluten Dateipfad im Container. Setze außerdem für lokale Uploads `OBJECT_STORAGE_LOCAL_ROOT=/data/objects`, damit die Daten im gemounteten Volume liegen. Für `DJANGO_SUPERUSER_PASSWORD` kannst du zum Beispiel mit `openssl rand -hex 32` einen Wert erzeugen. Sonderzeichen in PostgreSQL- oder Redis-Zugangsdaten müssen URL-kodiert werden. Der Debian-Quick-Start nutzt `--network host`, sodass PostgreSQL und Redis auf `127.0.0.1` des Hosts erreichbar bleiben, ohne ihre Bind-Adresse zu öffnen. Ergänze `DJANGO_ALLOWED_HOSTS` um den Hostnamen oder die IP, mit der du die Weboberfläche aufrufst.
 
 #### Image bauen und starten
 
@@ -215,18 +217,9 @@ sudo chown -R 10001:10001 logs data
 sudo docker build -t it-log-analyst:local .
 ```
 
-Vor dem ersten Start das Datenbankschema anlegen und einen Django-Administrator erstellen. Dabei werden Umgebungsdatei und Datenbankverbindung genauso gesetzt wie beim Hauptcontainer:
+Setze in `.env` `DJANGO_SUPERUSER_USERNAME` und `DJANGO_SUPERUSER_PASSWORD`, bevor du eine leere Datenbank zum ersten Mal startest. Bei jedem Containerstart werden zuerst Django-Migrationen ausgeführt. Danach prüft die Anwendung, ob bereits ein Superuser existiert. Falls nicht, wird einer mit den beiden Variablen angelegt; die E-Mail-Adresse bleibt leer. Das Passwort wird nicht gegen Django-Passwortregeln geprüft, daher sind auch einfache Passwörter möglich. Verwende trotzdem ein ausreichend starkes Passwort und schütze die `.env`-Datei. Existiert schon ein Superuser, wird die Erstellung übersprungen und sein Passwort nicht geändert; danach kannst du `DJANGO_SUPERUSER_PASSWORD` aus `.env` entfernen.
 
-```bash
-sudo docker run --rm --network host \
-  --env-file .env -v "$PWD/data:/data" \
-  it-log-analyst:local python manage.py migrate
-sudo docker run --rm -it --network host \
-  --env-file .env -v "$PWD/data:/data" \
-  it-log-analyst:local python manage.py createsuperuser
-```
-
-Danach Webserver, Worker und Beat gemeinsam starten:
+Webserver, Worker und Beat gemeinsam starten:
 
 ```bash
 sudo docker run -d \
@@ -380,6 +373,8 @@ Die Anwendung liest Werte aus `.env` und aus der Prozessumgebung. Bei systemd is
 | `DJANGO_DEBUG` | Debug-Modus (`true`/`false`); im Betrieb `false` setzen. Standard: `false`. |
 | `DJANGO_ALLOWED_HOSTS` | Kommagetrennte Hostnamen/IPs, unter denen die Webanwendung erreichbar ist. Standard: `localhost,127.0.0.1,testserver`. |
 | `DATABASE_URL` | Datenbankverbindung, z. B. `postgresql://user:pass@host:5432/db` oder `sqlite:////data/db.sqlite3`. Standard: projektlokales SQLite. |
+| `DJANGO_SUPERUSER_USERNAME` | Username für den automatischen Superuser beim Dockerstart, falls die Datenbank noch keinen Superuser enthält. |
+| `DJANGO_SUPERUSER_PASSWORD` | Passwort für die einmalige automatische Superuser-Anlage. Wird ignoriert, wenn bereits ein Superuser existiert. Im systemd-Betrieb nicht verwendet. |
 | `DJANGO_SETTINGS_MODULE` | Django-Einstellungsmodul; intern standardmäßig `config.settings`. Üblicherweise nicht ändern. |
 
 ### Dateien, Speicher und API

@@ -8,6 +8,17 @@ import time
 os.makedirs("/app/logs", exist_ok=True)
 os.makedirs("/data/objects", exist_ok=True)
 
+subprocess.run(
+    [sys.executable, "manage.py", "migrate", "--noinput"],
+    cwd="/app", check=True,
+)
+subprocess.run(
+    [sys.executable, "manage.py", "bootstrap_superuser"],
+    cwd="/app", check=True,
+)
+os.environ.pop("DJANGO_SUPERUSER_USERNAME", None)
+os.environ.pop("DJANGO_SUPERUSER_PASSWORD", None)
+
 children = []
 shutdown_requested = False
 
