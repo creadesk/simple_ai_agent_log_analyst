@@ -234,6 +234,8 @@ OBJECT_STORAGE_LOCAL_ROOT=/data/objects
 
 Die Beispiel-`.env` verwendet PostgreSQL. Für SQLite ersetze `DATABASE_URL` durch `sqlite:////data/db.sqlite3`; die vier Schrägstriche bezeichnen den absoluten Dateipfad im Container. Setze außerdem für lokale Uploads `OBJECT_STORAGE_LOCAL_ROOT=/data/objects`, damit die Daten im gemounteten Volume liegen. Für `DJANGO_SUPERUSER_PASSWORD` kannst du zum Beispiel mit `openssl rand -hex 32` einen Wert erzeugen. Sonderzeichen in PostgreSQL- oder Redis-Zugangsdaten müssen URL-kodiert werden. Der Debian-Quick-Start nutzt `--network host`, sodass PostgreSQL und Redis auf `127.0.0.1` des Hosts erreichbar bleiben, ohne ihre Bind-Adresse zu öffnen. Ergänze `DJANGO_ALLOWED_HOSTS` um den Hostnamen oder die IP, mit der du die Weboberfläche aufrufst.
 
+`CELERY_WORKER_LOGFILE` darf leer bleiben; dann wird standardmäßig `logs/celery.log` verwendet.
+
 #### Image bauen und starten
 
 Im Projektverzeichnis zuerst lokale, persistente Verzeichnisse anlegen. Das Image läuft als UID `10001`, daher müssen die Verzeichnisse für diese UID beschreibbar sein. `/data` enthält bei SQLite die Datenbankdatei und bei lokaler Speicherung die Uploads unter `/data/objects`:
