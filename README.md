@@ -51,7 +51,7 @@ Die folgenden Schritte sind für Debian 13 Stable mit systemd beschrieben. Debia
 
 ```bash
 sudo apt update
-sudo apt install -y redis-server logrotate openssl
+sudo apt install -y redis-server logrotate openssl curl
 sudo systemctl enable --now redis-server
 ```
 
@@ -68,7 +68,15 @@ sudo -u postgres createdb --owner=it_log_analyst it_log_analyst
 
 ### Betriebsart Dienst/systemd
 
-Stelle den Projektquellcode unter `/opt/it-log-analyst` bereit. Dann Python, virtuelle Umgebung und Abhängigkeiten installieren:
+Stelle den Projektquellcode unter `/opt/it-log-analyst` bereit. Hier zum Beispiel Download von Github:
+```bash
+sudo apt install git
+sudo mkdir /opt/it-log-analyst
+sudo chown -R <dein_linux_user>:<dein_linux_user> /opt/it-log-analyst
+git clone https://github.com/creadesk/simple_ai_agent_log_analyst.git /opt/it-log-analyst --depth 1
+```
+
+Dann Python, virtuelle Umgebung und Abhängigkeiten installieren:
 
 ```bash
 sudo apt install -y python3 python3-venv
