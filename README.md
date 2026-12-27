@@ -206,8 +206,16 @@ EOF
 sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin
 sudo systemctl enable --now docker
-sudo docker run --rm hello-world
 ```
+
+Für Docker-Befehle ohne `sudo` kannst du deinen Benutzer der Gruppe `docker` hinzufügen und dich anschließend ab- und wieder anmelden (oder eine neue Sitzung starten):
+
+```bash
+sudo usermod -aG docker "$USER"
+docker run --rm hello-world
+```
+
+Mitgliedschaft in der Gruppe `docker` gewährt weitreichende Rechte, die praktisch Root-Rechten auf dem Rechner entsprechen. Füge deshalb nur vertrauenswürdige Benutzer hinzu. Nach der Neuanmeldung sollten `docker build`, `docker run` und `docker logs` ohne `sudo` funktionieren.
 
 Die folgenden Befehle setzen PostgreSQL und Redis direkt auf dem Debian-Host voraus und verwenden Linux-Hostnetzwerk. Wenn sie in anderen Containern laufen, verbinde alle Container mit einem gemeinsamen Docker-Netzwerk, ersetze `--network host` durch `--network NETZWERKNAME` und ersetze `127.0.0.1` in `.env` durch die jeweiligen Containernamen.
 
@@ -233,7 +241,7 @@ Im Projektverzeichnis zuerst lokale, persistente Verzeichnisse anlegen. Das Imag
 ```bash
 mkdir -p logs data/objects
 sudo chown -R 10001:10001 logs data
-sudo docker build -t it-log-analyst:local .
+docker build -t it-log-analyst:local .
 ```
 
 Setze in `.env` `DJANGO_SUPERUSER_USERNAME` und `DJANGO_SUPERUSER_PASSWORD`, bevor du eine leere Datenbank zum ersten Mal startest. Bei jedem Containerstart werden zuerst Django-Migrationen ausgeführt. Danach prüft die Anwendung, ob bereits ein Superuser existiert. Falls nicht, wird einer mit den beiden Variablen angelegt; die E-Mail-Adresse bleibt leer. Das Passwort wird nicht gegen Django-Passwortregeln geprüft, daher sind auch einfache Passwörter möglich. Verwende trotzdem ein ausreichend starkes Passwort und schütze die `.env`-Datei. Existiert schon ein Superuser, wird die Erstellung übersprungen und sein Passwort nicht geändert; danach kannst du `DJANGO_SUPERUSER_PASSWORD` aus `.env` entfernen.
@@ -241,7 +249,7 @@ Setze in `.env` `DJANGO_SUPERUSER_USERNAME` und `DJANGO_SUPERUSER_PASSWORD`, bev
 Webserver, Worker und Beat gemeinsam starten:
 
 ```bash
-sudo docker run -d \
+docker run -d \
   --name it-log-analyst \
   --restart unless-stopped \
   --stop-timeout 1800 \
@@ -252,7 +260,7 @@ sudo docker run -d \
   it-log-analyst:local
 ```
 
-Die Oberfläche ist danach unter `http://localhost:8000/` und der Healthcheck unter `http://localhost:8000/health/` erreichbar. Der längere Stop-Timeout gibt Celery Zeit, laufende Analysen sauber abzuschließen. `sudo docker logs it-log-analyst` zeigt Meldungen des Startskripts; Prozesslogs liegen persistent im Hostordner `logs/`. Der Mount für `data/` bewahrt bei SQLite die Datenbank und bei lokalem Dateispeicher die Uploads über Container-Neustarts hinweg. Bei S3/MinIO kann der Mount entfallen, wenn PostgreSQL verwendet wird und die Storage-Variablen gesetzt sind.
+Die Oberfläche ist danach unter `http://localhost:8000/` und der Healthcheck unter `http://localhost:8000/health/` erreichbar. Der längere Stop-Timeout gibt Celery Zeit, laufende Analysen sauber abzuschließen. `docker logs it-log-analyst` zeigt Meldungen des Startskripts; Prozesslogs liegen persistent im Hostordner `logs/`. Der Mount für `data/` bewahrt bei SQLite die Datenbank und bei lokalem Dateispeicher die Uploads über Container-Neustarts hinweg. Bei S3/MinIO kann der Mount entfallen, wenn PostgreSQL verwendet wird und die Storage-Variablen gesetzt sind.
 
 Logrotation für die eingebundenen Projektlogs aktivieren:
 
